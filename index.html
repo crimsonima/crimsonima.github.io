@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nima Hadavi</title>
+  <meta name="description" content="Nima Hadavi, machine learning researcher at the University of Eastern Finland. Learning from recorded human behaviour, and the instruments that make those recordings trustworthy.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Nima Hadavi">
+  <meta property="og:description" content="Learning from recorded human behaviour, and the instruments that make those recordings trustworthy.">
+  <meta property="og:url" content="https://crimsonima.github.io/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="intent.js" defer></script>
+</head>
+<body>
+
+<header class="masthead wrap">
+  <a class="masthead-name" href="#top">Nima Hadavi</a>
+  <nav aria-label="Sections">
+    <a href="#research">Research</a>
+    <a href="#instruments">Instruments</a>
+    <a href="#publications">Publications</a>
+    <a href="#teaching">Teaching</a>
+    <a href="cv.pdf">CV</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ============================================================ intro -->
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <h1 id="hero-title">What people intend, and what their actions record.</h1>
+      <p class="lede">I&rsquo;m Nima Hadavi. I study learning from recorded human behaviour, such as gameplay, arm movement and gaze, and I build the recorders, pipelines and validation studies that make those recordings trustworthy.</p>
+      <p>I work in the Applied Statistics and Statistical Machine Learning group at the University of Eastern Finland. I finished my MSc in Computer Science there in 2026 and am looking for PhD and research positions starting in 2027.</p>
+      <ul class="contact" aria-label="Contact and profiles">
+        <li><a href="mailto:nimahadavi44@yahoo.com">Email</a></li>
+        <li><a href="cv.pdf">CV (PDF)</a></li>
+        <li><a href="https://github.com/crimsonima">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/nima-hadavi-a42b7a348/">LinkedIn</a></li>
+      </ul>
+    </div>
+
+    <figure class="demo" aria-labelledby="demo-caption">
+      <div class="demo-board" id="demo-board" tabindex="0" role="group"
+           aria-label="A small grid world. Focus here and use the arrow keys, or the buttons below, to move the square."></div>
+      <div class="demo-pad" role="group" aria-label="Move">
+        <button type="button" data-dir="up" aria-label="Up">&uarr;</button>
+        <button type="button" data-dir="left" aria-label="Left">&larr;</button>
+        <button type="button" data-dir="down" aria-label="Down">&darr;</button>
+        <button type="button" data-dir="right" aria-label="Right">&rarr;</button>
+      </div>
+      <ol class="demo-log" id="demo-log" aria-label="Recorded presses"></ol>
+      <p class="demo-tally" id="demo-tally">Nothing recorded yet.</p>
+      <p class="visually-hidden" id="demo-announce" aria-live="polite"></p>
+      <figcaption id="demo-caption">Move the square with the arrow keys or the buttons. A press into a wall is recorded but changes nothing, so a model learning from the log sees an action label on a frame where nothing happened. My current paper is about that gap.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================ research -->
+  <section class="block wrap" id="research" aria-labelledby="research-title">
+    <h2 id="research-title">Research</h2>
+    <div class="block-body">
+
+      <article class="project">
+        <h3>Ineffective actions as label noise in inverse dynamics models</h3>
+        <p>Inverse dynamics models label large video collections with the actions that produced them, so agents can learn from footage that has no recorded controls. While recording gameplay for my thesis I noticed that many key presses did nothing: they are in the log, but the screen shows no trace of them. A model trained on those labels has to guess intent from frames that contain none.</p>
+        <p>I formalised these ineffective actions, showed that the recorded action cannot be recovered from such transitions, and proposed relabelling them by their effect instead. I built both datasets from scratch, in Untitled Goose Game and in Craftax.</p>
+
+        <table class="result">
+          <caption>Craftax, players held out of training (mean of 5 seeds)</caption>
+          <thead>
+            <tr><th scope="col">Training labels</th><th scope="col">Macro average precision</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>As recorded</td><td>0.888</td></tr>
+            <tr><td>Ineffective presses removed</td><td>0.927</td></tr>
+            <tr><td>Ineffective presses relabelled to no-op</td><td>0.997</td></tr>
+          </tbody>
+        </table>
+
+        <p>The effect holds in real-time Untitled Goose Game, cleaned with a learned video validator rather than exact rules: average precision on the interaction key rises from 0.459 to 0.525. Ineffective presses made up 15% of all actions, ranged from 4.5% to 33.8% between players, and did not fall with practice.</p>
+        <p class="status">Presented as an oral talk at AI Day 2026, Aalto University; a paper is in preparation. The work grew out of my MSc thesis, supervised by Ville Hautamäki.</p>
+        <p class="links"><a href="https://erepo.uef.fi/server/api/core/bitstreams/1c73e5a2-c6a8-4033-997b-064c7af1443a/content">Thesis (PDF)</a></p>
+      </article>
+
+      <article class="project">
+        <h3>Measuring the body in virtual reality</h3>
+        <p>In a study led by Matti Itkonen at UEF, 42 participants raised their arms while a Meta Quest 3 headset showed their virtual arm 15&deg; ahead of or behind the real one, to measure how the sense of limb position recalibrates. I recruited the participants, ran most of the sessions independently, and prepared the recordings for analysis.</p>
+        <p>I then led a validation of the headset&rsquo;s arm tracking against Qualisys optical motion capture with 11 participants: recording both systems at once, aligning them in space and time, and comparing the shoulder-flexion angles they measured.</p>
+        <p class="status">Paper at ICNR 2026, poster at ISEK 2026, and a journal manuscript under review.</p>
+        <p class="links"><a href="https://isek.org/wp-content/uploads/2026/06/ISEK-2026-abstract-Book_June22.pdf">ISEK 2026 abstract book (p. 304)</a></p>
+      </article>
+
+      <article class="project">
+        <h3>How gaze is shared between two hands</h3>
+        <p>Two targets circle on a screen and each hand follows one with a laser pointer while an eye tracker records where the person looks. The eyes can only follow one target at a time, so the studies ask how gaze moves between the hands and what constraining it costs. I helped design the protocol, recruited 41 participants, ran most of the sessions independently, and organised the eye-tracking and video recordings for analysis.</p>
+        <p class="status">Two manuscripts under review.</p>
+      </article>
+
+      <article class="project project-minor">
+        <h3>Also</h3>
+        <p>Co-designed an EEG study on how flow states arise during tracking, adapted the task to hold attention, and ran a two-person pilot at UEF&rsquo;s LogoLab.</p>
+        <p>Piloted the human-play experiment for a study on defending reinforcement learning agents against adversarial and human exploitation, advised on how it was presented to participants, and recruited participants.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ instruments -->
+  <section class="block wrap" id="instruments" aria-labelledby="instruments-title">
+    <h2 id="instruments-title">Instruments</h2>
+    <div class="block-body">
+      <p class="intro">Most of my research has needed data that did not exist yet. These are the tools I built to collect and check it.</p>
+      <dl class="tools">
+        <dt>Goose Game recorder</dt>
+        <dd>A Unity mod and a Python recorder that capture gameplay video and engine state, aligned frame by frame. Used to record about 121 hours of play from 12 people.</dd>
+
+        <dt>Craftax recorder and validator</dt>
+        <dd>A recorder volunteers and contractors ran on their own machines, an importer, and a rule-based validator that decides for each of 618,718 recorded actions whether it had any effect. I also wrote the handbook the players followed.</dd>
+
+        <dt>Video validator</dt>
+        <dd>A learned model that spots ineffective presses from video alone, for games where engine state is not available. It catches 87% of them while flagging under 7% of effective ones.</dd>
+
+        <dt>Study websites</dt>
+        <dd>Booking and information sites for participants in the <a href="https://research-hub-one.vercel.app/Exse">VR study</a> and the <a href="https://research-hub-one.vercel.app/vmsync2">eye-tracking study</a>.</dd>
+
+        <dt>Compute</dt>
+        <dd>Allocation management and multi-day GPU training on CSC&rsquo;s Roihu supercomputer (GH200 nodes, SLURM), and daily work on my group&rsquo;s Blackwell GPU server.</dd>
+      </dl>
+      <p class="note">Code and a sample dataset will be released on my GitHub alongside the paper.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ publications -->
+  <section class="block wrap" id="publications" aria-labelledby="publications-title">
+    <h2 id="publications-title">Publications</h2>
+    <div class="block-body">
+      <p class="legend"><span class="mark mark-done" aria-hidden="true"></span>Published or accepted <span class="mark mark-open" aria-hidden="true"></span>Under review or in preparation</p>
+      <p class="pub-note">Work still under review is listed by topic, without titles or venues, to keep review anonymous.</p>
+
+      <h3>Papers</h3>
+      <ol class="pubs">
+        <li class="pub-open">
+          <span class="topic">Ineffective actions as label noise in inverse dynamics models.</span>
+          <span class="venue">First author. Conference paper in preparation.</span>
+        </li>
+        <li class="pub-open">
+          <span class="topic">Gaze switching between the hands in bimanual tracking.</span>
+          <span class="venue">Second author. Conference manuscript under review.</span>
+        </li>
+        <li class="pub-open">
+          <span class="topic">Visuoproprioceptive recalibration during shoulder flexion in virtual reality.</span>
+          <span class="venue">Third author. Journal manuscript under review.</span>
+        </li>
+        <li class="pub-open">
+          <span class="topic">The cost of constraining gaze in bimanual tracking.</span>
+          <span class="venue">Third author. Journal manuscript under review.</span>
+        </li>
+        <li class="pub-open">
+          <span class="topic">Defending reinforcement learning policies against adversarial and human exploitation.</span>
+          <span class="venue">Second author. Paper in preparation.</span>
+        </li>
+        <li class="pub-done">
+          <span class="authors">M. Itkonen, S. Yamauchi, <b>N. Hadavi</b>, J. Lavikainen, Q. An.</span>
+          <cite>A Virtual Reality Paradigm for Investigating Body Representation via Visuoproprioceptive Misalignment During Upper-Limb Movement.</cite>
+          <span class="venue">7th International Conference on Neurorehabilitation (ICNR 2026), Seoul. To appear.</span>
+        </li>
+        <li class="pub-done">
+          <span class="authors"><b>N. Hadavi</b>.</span>
+          <cite>A Peck at the Goose Game: The Effect of Ineffective Actions on Inverse Dynamics Models.</cite>
+          <span class="venue">MSc thesis, University of Eastern Finland, 2026. <a href="https://erepo.uef.fi/server/api/core/bitstreams/1c73e5a2-c6a8-4033-997b-064c7af1443a/content">PDF</a></span>
+        </li>
+      </ol>
+
+      <h3>Talks and posters</h3>
+      <ol class="pubs">
+        <li class="pub-done">
+          <span class="topic">Oral talk on ineffective actions as label noise in inverse dynamics models.</span>
+          <span class="venue">AI Day 2026, Aalto University, Espoo, 20 October 2026.</span>
+        </li>
+        <li class="pub-done">
+          <span class="authors"><b>N. Hadavi</b>, M. Itkonen.</span>
+          <cite>VR Headset-Based Shoulder Tracking Validated Against Optical Motion Capture.</cite>
+          <span class="venue">Poster P2-S-102, ISEK 2026, Jyväskylä, June 2026. <a href="https://isek.org/wp-content/uploads/2026/06/ISEK-2026-abstract-Book_June22.pdf">Abstract (p. 304)</a></span>
+        </li>
+        <li class="pub-done">
+          <span class="topic">Poster on defending reinforcement learning policies against adversarial and human exploitation.</span>
+          <span class="venue">Co-author. AI Day 2026, Aalto University, Espoo, 20 October 2026.</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============================================================ teaching -->
+  <section class="block wrap" id="teaching" aria-labelledby="teaching-title">
+    <h2 id="teaching-title">Teaching</h2>
+    <div class="block-body">
+      <dl class="tools">
+        <dt>Bayesian inference, UEF</dt>
+        <dd>University teacher, October 2026. Assisted teaching and am helping redesign the course around interactive visuals.</dd>
+        <dt>Web development, Khayyam University</dt>
+        <dd>Teaching assistant for Web Development Topics (fall 2025) and Special Topics in Web Development (fall 2023).</dd>
+        <dt>Introductory statistics</dt>
+        <dd>One-on-one tutoring for two students, with materials I wrote.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============================================================ education -->
+  <section class="block wrap" id="education" aria-labelledby="education-title">
+    <h2 id="education-title">Education</h2>
+    <div class="block-body">
+      <dl class="tools">
+        <dt>MSc Computer Science, University of Eastern Finland</dt>
+        <dd>2024&ndash;2026. Weighted average 4.58/5.</dd>
+        <dt>BEng Computer Engineering, Khayyam University</dt>
+        <dd>2018&ndash;2023.</dd>
+      </dl>
+      <p class="note">Winner of SOHJO Hacks 2025. Persian (native), English (C1&ndash;C2), Finnish (A1).</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer wrap">
+  <p>Nima Hadavi, Joensuu, Finland. <a href="mailto:nimahadavi44@yahoo.com">nimahadavi44@yahoo.com</a></p>
+  <p>Last updated December 2026.</p>
+</footer>
+
+</body>
+</html>
