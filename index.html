@@ -69,7 +69,7 @@
       <article class="project">
         <h3>Ineffective actions as label noise in inverse dynamics models</h3>
         <p>Inverse dynamics models label large video collections with the actions that produced them, so agents can learn from footage that has no recorded controls. While recording gameplay for my thesis I noticed that many key presses did nothing: they are in the log, but the screen shows no trace of them. A model trained on those labels has to guess intent from frames that contain none.</p>
-        <p>I formalised these ineffective actions, showed that the recorded action cannot be recovered from such transitions, and proposed relabelling them by their effect instead. I built both datasets from scratch, in Untitled Goose Game and in Craftax.</p>
+        <p>I formalised these ineffective actions as a source of action-label noise that has received little attention, and proposed relabelling them by their effect instead. I built both datasets from scratch, in Untitled Goose Game and in Craftax.</p>
 
         <table class="result">
           <caption>Craftax, players held out of training (mean of 5 seeds)</caption>
@@ -120,8 +120,8 @@
         <dt>Goose Game recorder</dt>
         <dd>A Unity mod and a Python recorder that capture gameplay video and engine state, aligned frame by frame. Used to record about 121 hours of play from 12 people.</dd>
 
-        <dt>Craftax recorder and validator</dt>
-        <dd>A recorder volunteers and contractors ran on their own machines, an importer, and a rule-based validator that decides for each of 618,718 recorded actions whether it had any effect. I also wrote the handbook the players followed.</dd>
+        <dt><a href="craftax/">Craftax recorder and validator</a></dt>
+        <dd>A recorder volunteers and contractors ran on their own machines, an importer, and a rule-based validator that decides for each of 618,718 recorded actions whether it had any effect. I also wrote the <a href="https://github.com/crimsonima/Craftax-Player-Guide">handbook</a> the players followed. Its page has a replay of a recorded game with the validator&rsquo;s verdicts, and the code is on GitHub with three sample games.</dd>
 
         <dt>Video validator</dt>
         <dd>A learned model that spots ineffective presses from video alone, for games where engine state is not available. It catches 87% of them while flagging under 7% of effective ones.</dd>
@@ -132,7 +132,7 @@
         <dt>Compute</dt>
         <dd>Allocation management and multi-day GPU training on CSC&rsquo;s Roihu supercomputer (GH200 nodes, SLURM), and daily work on my group&rsquo;s Blackwell GPU server.</dd>
       </dl>
-      <p class="note">Code and a sample dataset will be released on my GitHub alongside the paper.</p>
+      <p class="note">The Goose Game recorder and a sample of its data will follow on my GitHub.</p>
     </div>
   </section>
 

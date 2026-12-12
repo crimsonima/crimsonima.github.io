@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Craftax recorder and validator · Nima Hadavi</title>
+  <meta name="description" content="A recorder for human play of Craftax that keeps the full game state behind every key press, and a validator that decides whether each press changed anything.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Craftax recorder and validator">
+  <meta property="og:description" content="Records human play of Craftax with the game state behind every key press, and decides whether each press changed anything.">
+  <meta property="og:url" content="https://crimsonima.github.io/craftax/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="craftax.css">
+  <script src="replay.js" defer></script>
+</head>
+<body>
+
+<header class="masthead wrap">
+  <a class="masthead-name" href="../">Nima Hadavi</a>
+  <nav aria-label="Site">
+    <a href="../#research">Research</a>
+    <a href="../#instruments">Instruments</a>
+    <a href="../#publications">Publications</a>
+    <a href="../cv.pdf">CV</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ============================================================ intro -->
+  <section class="tool-hero wrap" aria-labelledby="tool-title">
+    <h1 id="tool-title">Craftax recorder and validator</h1>
+    <p class="lede">A recorder for human play of <a href="https://github.com/MichaelTMatthews/Craftax">Craftax</a> that keeps the full game state behind every key press, and a validator that checks each press against the game&rsquo;s own rules to decide whether it changed anything.</p>
+    <p class="tool-numbers">I built it to study ineffective actions in inverse dynamics models. Eleven players recorded 45.8 hours of play with it, and the validator judged 618,718 of their presses: 15.2% changed nothing, from 4.5% to 33.8% depending on the player.</p>
+    <ul class="contact" aria-label="Links">
+      <li><a href="https://github.com/crimsonima/craftax-recorder">Code and sample games</a></li>
+      <li><a href="https://github.com/crimsonima/Craftax-Player-Guide">Player handbook</a></li>
+      <li><a href="#cite">How to cite</a></li>
+    </ul>
+  </section>
+
+  <!-- ============================================================ replay -->
+  <figure class="replay wrap" data-replay="replay/" aria-labelledby="replay-caption">
+    <div class="rp-stage">
+      <canvas class="rp-screen" width="110" height="130" role="img"
+              aria-label="The game as the model sees it: a top-down view of the player, the surrounding blocks and the inventory."></canvas>
+
+      <div class="rp-side">
+        <div class="rp-now" aria-live="off">
+          <p class="rp-step">Loading the recording&hellip;</p>
+          <p class="rp-verdict"><span class="mark mark-done" aria-hidden="true"></span><span class="rp-phrase"></span></p>
+          <p class="rp-action"></p>
+          <p class="rp-code"><code></code></p>
+        </div>
+        <ol class="demo-log rp-log" aria-label="Earlier presses, newest first"></ol>
+        <p class="demo-tally rp-tally"></p>
+      </div>
+    </div>
+
+    <div class="rp-track">
+      <canvas class="rp-strip" tabindex="0" role="slider" aria-label="Position in the recording"
+              aria-valuemin="0" aria-valuemax="600" aria-valuenow="0"></canvas>
+      <div class="rp-controls" role="group" aria-label="Playback">
+        <button type="button" data-act="play">Pause</button>
+        <button type="button" data-act="back" aria-label="Back one step">Back</button>
+        <button type="button" data-act="next" aria-label="Forward one step">Forward</button>
+        <button type="button" data-act="seek-open">Next press with no effect</button>
+      </div>
+    </div>
+
+    <figcaption id="replay-caption">The first 600 steps of one of my own games, in the 110&thinsp;&times;&thinsp;130 pixel view the importer renders for training. Filled marks are presses that changed the game; open marks are presses the validator found no trace of. On the strip, tall ticks are presses with no effect and the shaded stretch is the player asleep, when the recorder steps the game on its own. Drag along the strip to move through the game.</figcaption>
+  </figure>
+
+  <!-- ============================================================ pipeline -->
+  <section class="block wrap" id="how" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <div class="block-body">
+      <ol class="steps">
+        <li>
+          <h3>Record</h3>
+          <p>Players run the recorder on their own computers; in the study they used a packaged build and followed a <a href="https://github.com/crimsonima/Craftax-Player-Guide">handbook</a> I wrote for them. Every key press becomes one game step, saved with the key, the action, timing, the full engine state after the step and the random key the game used, so any step can be replayed exactly. Episodes stream to disk in a background thread, so a crash loses at most a few seconds of play.</p>
+          <pre><code>python craftax_recorder.py</code></pre>
+        </li>
+        <li>
+          <h3>Import and check</h3>
+          <p>The importer reads the recordings, renders the agent&rsquo;s pixel view for every state, and runs the validator over every transition. It also checks that each stored step agrees with the game&rsquo;s logic, flags anything it cannot explain, and writes dataset reports: who played, how far they got, how long each level took, and every issue it found.</p>
+          <pre><code>python import_sessions.py</code></pre>
+        </li>
+        <li>
+          <h3>Inspect</h3>
+          <p>The viewer steps through a processed game frame by frame, with the transition, the validator&rsquo;s verdict and its evidence side by side, and a timeline that marks presses with no effect, rewards and automatic no-ops. It can jump straight to the next press with no effect, and export any stretch of a game as a video, in the model&rsquo;s view or the one the player saw, with presses that had no effect captioned in red.</p>
+          <pre><code>python craftax_viewer.py</code></pre>
+          <figure class="shot">
+            <img src="viewer.png" width="1180" height="900" loading="lazy"
+                 alt="The viewer window. A press of the space bar on stone, step 22, is shown with the validator's verdict: effective false, outcome missing required pickaxe, pickaxe level 0, the map unchanged.">
+            <figcaption>Step 22 in the viewer: the player hits stone before owning a pickaxe, so the block and the inventory are unchanged.</figcaption>
+          </figure>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============================================================ rules -->
+  <section class="block wrap" id="rules" aria-labelledby="rules-title">
+    <h2 id="rules-title">How a press is judged</h2>
+    <div class="block-body">
+      <p>There is no general &ldquo;something changed&rdquo; test. Each of the 42 actions other than no-op has its own rule, which looks only at the parts of the state that action can change, together with what is needed to interpret them. If none of the action&rsquo;s possible outcomes happened, the press had no effect, and the rule names why. A change somewhere else, such as a cow wandering past, cannot make a press look effective.</p>
+      <table class="result rules">
+        <caption>The rules fall into a few families</caption>
+        <thead>
+          <tr><th scope="col">Actions</th><th scope="col">Effective when</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Movement</td><td>the player moves or turns</td></tr>
+          <tr><td>Interact (DO)</td><td>the target block is replaced and the inventory gains what it should, a creature takes damage, or a drink, chest or plant does its part</td></tr>
+          <tr><td>Crafting</td><td>the item appears and its ingredients are used up</td></tr>
+          <tr><td>Placing</td><td>the block appears where the player faces and leaves the inventory</td></tr>
+          <tr><td>Sleep and rest</td><td>the player enters that mode</td></tr>
+          <tr><td>Arrows and spells</td><td>a projectile is launched and its arrow or mana is spent</td></tr>
+          <tr><td>Potions, books, levels, enchanting, ladders</td><td>the matching attribute, item or floor changes</td></tr>
+        </tbody>
+      </table>
+      <p>No-effect does not mean a mistake. Searching grass for a sapling succeeds one time in ten, so most searches leave no trace; walking into a wall the player already faces, drinking when thirst is full and hitting stone without a pickaxe are the other common cases.</p>
+      <p>The rules contain no learned component and no thresholds. Where the state alone cannot settle a case, the rule uses the game&rsquo;s own logic functions: a creature killed in a step can free its slot for a new one in the same step, so combat is judged from the state before the press and the game&rsquo;s damage formula. Mana regeneration can land on the same step as the cost of a spell or an enchantment, and those rules allow for it. The full list of rules and outcome names is in <a href="https://github.com/crimsonima/craftax-recorder/blob/main/docs/validation.md">the documentation</a>.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ try -->
+  <section class="block wrap" id="try" aria-labelledby="try-title">
+    <h2 id="try-title">Try it</h2>
+    <div class="block-body">
+      <p>The repository includes three complete games I recorded myself, each played to the end. Importing them took six minutes on a two-core machine and needs about 2&nbsp;GB of disk, mostly for the rendered frames.</p>
+<pre><code>git clone https://github.com/crimsonima/craftax-recorder
+cd craftax-recorder
+pip install -r requirements.txt
+python import_sessions.py
+python craftax_viewer.py</code></pre>
+      <p>In the viewer, choose <em>Browse sessions</em> and select the <code>processed_data</code> folder. The importer&rsquo;s summary is in <code>reports/summary.md</code>. Python 3.10 or newer; the viewer needs Tk, which some Linux distributions package separately.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ cite -->
+  <section class="block wrap" id="cite" aria-labelledby="cite-title">
+    <h2 id="cite-title">Cite</h2>
+    <div class="block-body">
+      <p>If you use the recorder, the validator or the sample games, please cite the software. A paper on the study is in preparation.</p>
+<pre class="bib"><code>@software{hadavi_craftax_recorder_2026,
+  author  = {Hadavi, Nima},
+  title   = {Craftax recorder and validator},
+  year    = {2026},
+  version = {1.0.0},
+  url     = {https://github.com/crimsonima/craftax-recorder}
+}</code></pre>
+      <p>Please also cite Craftax: M. Matthews, M. Beukman, B. Ellis, M. Samvelyan, M. Jackson, S. Coward and J. Foerster, &ldquo;Craftax: A Lightning-Fast Benchmark for Open-Ended Reinforcement Learning&rdquo;, ICML 2024.</p>
+      <p class="note">Code under the MIT licence; the sample games under CC&nbsp;BY&nbsp;4.0.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer wrap">
+  <p>Nima Hadavi, Joensuu, Finland. <a href="mailto:nimahadavi44@yahoo.com">nimahadavi44@yahoo.com</a></p>
+  <p><a href="../">Back to the main page</a></p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,248 @@
+/* ------------------------------------------------------------------
+   Craftax project page. Builds on ../style.css: same paper, ink and
+   signal, and the same marks (filled = took effect, open = recorded
+   only).
+   ------------------------------------------------------------------ */
+
+:root {
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --stage: 54rem;
+}
+
+/* ------------------------------------------------------------ intro */
+
+.tool-hero {
+  padding-block: clamp(1.75rem, 4.5vw, 3rem) 2rem;
+}
+.tool-hero h1 {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 4.4vw, 3.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+  margin: 0 0 1.25rem;
+  text-wrap: balance;
+}
+.tool-hero .lede { max-width: 44rem; font-size: 1.25rem; margin-bottom: 0.75rem; }
+.tool-numbers {
+  max-width: 44rem;
+  color: var(--muted);
+}
+.tool-hero .contact { margin-top: 1.25rem; }
+
+/* ------------------------------------------------------------ replay */
+
+.replay {
+  margin-block: 0 3.5rem;
+}
+.replay > * { max-width: var(--stage); }
+
+.rp-stage {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+}
+@media (min-width: 46rem) {
+  .rp-stage {
+    grid-template-columns: minmax(0, 26rem) minmax(15rem, 1fr);
+    align-items: start;
+  }
+}
+
+.rp-screen {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+  aspect-ratio: 110 / 130;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #000;
+  border-radius: 4px;
+}
+
+.rp-side {
+  font-family: var(--sans);
+  min-width: 0;
+}
+.rp-now p { margin: 0; }
+.rp-step {
+  font-size: 0.95rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.rp-verdict {
+  display: grid;
+  grid-template-columns: 1rem 1fr;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-top: 0.6rem !important;
+  font-size: 1.35rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  min-height: 3.5rem;
+}
+@media (min-width: 64rem) {
+  .rp-verdict { min-height: 0; }
+}
+.rp-verdict .mark {
+  width: 0.85rem;
+  height: 0.85rem;
+  transform: translateY(0.05rem);
+}
+.rp-action {
+  margin-left: 1.6rem !important;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.rp-code {
+  margin-left: 1.6rem !important;
+  min-height: 1.6rem;
+}
+.rp-code code {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.rp-log {
+  margin-top: 1.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+  min-height: 11rem;
+}
+.rp-log li {
+  grid-template-columns: 0.75rem 3.6rem 1fr;
+  font-size: 0.92rem;
+}
+.rp-log .key {
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rp-log .auto .mark { box-shadow: none; background: var(--wall); height: 0.35rem; }
+.rp-tally { color: var(--muted); }
+
+.rp-track { margin-top: 1.5rem; }
+.rp-strip {
+  display: block;
+  width: 100%;
+  height: 2.5rem;
+  border-radius: 3px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.rp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+.rp-controls button {
+  font: 600 0.95rem/1 var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+}
+.rp-controls button:hover { border-color: var(--signal); color: var(--signal); }
+.rp-controls button:active { background: var(--signal-quiet); }
+.rp-controls [data-act="play"] { min-width: 5.2rem; }
+
+.replay > figcaption {
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+  max-width: 44rem;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------ text */
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: step;
+}
+.steps > li { counter-increment: step; }
+.steps > li + li { margin-top: 2.25rem; }
+.steps h3 {
+  font-family: var(--sans);
+  font-weight: 650;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  margin: 0 0 0.6rem;
+}
+.steps h3::before {
+  content: counter(step) "\2002";
+  color: var(--signal);
+}
+
+pre {
+  margin: 0 0 1em;
+  padding: 0.85rem 1.1rem;
+  background: var(--surface);
+  border-radius: 4px;
+  overflow-x: auto;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+pre code { font-size: inherit; }
+pre.bib { font-size: 0.82rem; }
+
+kbd {
+  font-family: var(--sans);
+  font-size: 0.85em;
+  padding: 0 0.3em;
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+}
+
+.shot { margin: 1.5rem 0 0; }
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+.shot figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.rules td:first-child { width: 38%; padding-right: 1rem; vertical-align: top; font-weight: 600; }
+.rules th:last-child,
+.rules td:last-child { text-align: left; }
+.rules tbody tr:last-child td { font-weight: inherit; color: inherit; }
+.rules tbody tr:last-child td:first-child { font-weight: 600; }
+
+@media print {
+  .rp-track, .rp-log, .rp-tally { display: none; }
+}
+
+@media (max-width: 40rem) {
+  .tool-hero .lede { font-size: 1.125rem; }
+  .tool-numbers { font-size: 1rem; }
+  .rp-verdict { font-size: 1.2rem; }
+}
+@media (max-width: 46rem) {
+  .rp-log { min-height: 0; }
+  .rp-log li:nth-child(n+5) { display: none; }
+  .rp-verdict { min-height: 0; }
+}
